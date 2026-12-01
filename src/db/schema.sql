@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS developers (
   name       TEXT        NOT NULL,
   website    TEXT,
   logo       TEXT,
+  featured   BOOLEAN     NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

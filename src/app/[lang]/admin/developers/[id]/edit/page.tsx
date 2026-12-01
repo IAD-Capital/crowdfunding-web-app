@@ -21,6 +21,7 @@ export default async function EditDeveloperPage({
     name: developer.name,
     website: developer.website,
     logo: developer.logo,
+    featured: developer.featured,
     developments,
   };
 

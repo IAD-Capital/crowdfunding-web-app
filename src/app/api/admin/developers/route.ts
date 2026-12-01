@@ -22,14 +22,18 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
   const { name, website, logo, development_ids } = body;
+  const featured = body.featured === true;
 
   if (!name?.trim()) {
     return NextResponse.json({ error: "El nombre es obligatorio." }, { status: 400 });
   }
 
+  // Only one developer can be featured on the home at a time.
+  if (featured) await db`UPDATE developers SET featured = false WHERE featured = true`;
+
   const [row] = await db`
-    INSERT INTO developers (name, website, logo)
-    VALUES (${name.trim()}, ${website?.trim() || null}, ${logo || null})
+    INSERT INTO developers (name, website, logo, featured)
+    VALUES (${name.trim()}, ${website?.trim() || null}, ${logo || null}, ${featured})
     RETURNING *
   `;
 

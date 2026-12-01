@@ -7,6 +7,7 @@ import InvestmentSimulator from "@/components/InvestmentSimulator";
 import AuthCTASection from "@/components/AuthCTASection";
 import FeaturedUnitsHero, { type FeaturedUnit } from "@/components/FeaturedUnitsHero";
 import ContactSection from "@/components/ContactSection";
+import DeveloperAllianceSection, { type FeaturedDeveloper } from "@/components/DeveloperAllianceSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import StoryImage from "@/components/StoryImage";
 import CountUpNumber from "@/components/CountUpNumber";
@@ -69,6 +70,7 @@ const getHomeData = cache(async () => {
     featuredUnitRows,
     investedRows,
     favoriteRows,
+    featuredDeveloperRows,
   ] = await Promise.all([
     isInvestor
       ? db<{ phone: string | null }[]>`SELECT phone FROM users WHERE id = ${Number(session!.sub)}`
@@ -125,6 +127,16 @@ const getHomeData = cache(async () => {
     session
       ? db`SELECT unit_id FROM favorites WHERE user_id = ${Number(session.sub)}`
       : Promise.resolve([]),
+    // Featured developer for the alliance band — only if it has published developments.
+    db<FeaturedDeveloper[]>`
+      SELECT dv.id, dv.name, dv.logo,
+             ARRAY_AGG(d.id ORDER BY d.updated_at DESC) AS development_ids
+      FROM developers dv
+      JOIN developments d ON d.developer_id = dv.id
+      WHERE dv.featured = true AND d.status = 'active' AND d.visible = true
+      GROUP BY dv.id
+      LIMIT 1
+    `,
   ]);
 
   const hasPhone = !!phoneRow?.phone?.trim();
@@ -168,6 +180,7 @@ const getHomeData = cache(async () => {
     session, isInvestor, hasPhone,
     units, featuredUnits8, myInvestedUnitIds, myFavoriteUnitIds,
     minInvestUsd, overallPricePerM2, serialized,
+    featuredDeveloper: (featuredDeveloperRows[0] ?? null) as FeaturedDeveloper | null,
   };
 });
 
@@ -296,7 +309,7 @@ export default function Home({ params }: { params: { lang: string } }) {
 }
 
 async function HomeHeroAndStats({ lang }: { lang: Locale }) {
-  const { session, isInvestor, units, featuredUnits8, minInvestUsd, overallPricePerM2 } = await getHomeData();
+  const { session, isInvestor, units, featuredUnits8, minInvestUsd, overallPricePerM2, featuredDeveloper } = await getHomeData();
 
   return (
     <>
@@ -312,6 +325,9 @@ async function HomeHeroAndStats({ lang }: { lang: Locale }) {
           fullName={session?.fullName}
         />
       </div>
+
+      {/* ─── Alianza con constructora destacada ──────── */}
+      {featuredDeveloper && <DeveloperAllianceSection developer={featuredDeveloper} lang={lang} />}
 
       {/* ─── Stats strip ─────────────────────────────── */}
       <section style={statsSection}>

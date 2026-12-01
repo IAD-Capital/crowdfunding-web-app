@@ -86,6 +86,9 @@ export async function POST(req: NextRequest) {
     `;
     results.push("push_templates table: ok");
 
+    await db`ALTER TABLE developers ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE`;
+    results.push("developers.featured: ok");
+
     return NextResponse.json({ ok: true, results });
   } catch (err) {
     return NextResponse.json({ ok: false, error: String(err), results }, { status: 500 });

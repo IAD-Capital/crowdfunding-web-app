@@ -12,8 +12,17 @@ type UnitRow = Omit<Unit, "price_usd" | "current_price_usd" | "available_pct" | 
   group_expires_at: Date | string | null;
 };
 
-export default async function PropiedadesPage({ params }: { params: { lang: string } }) {
+export default async function PropiedadesPage({
+  params,
+  searchParams,
+}: {
+  params: { lang: string };
+  searchParams?: { developer?: string };
+}) {
   const lang: Locale = isValidLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
+  // Optional filter from the home's alliance band: /propiedades?developer=<id>
+  const developerId = Number(searchParams?.developer);
+  const filterByDeveloper = Number.isInteger(developerId) && developerId > 0;
   const session = await getSession();
   const isInvestor = session?.role === "investor";
 
@@ -30,6 +39,7 @@ export default async function PropiedadesPage({ params }: { params: { lang: stri
       LEFT JOIN units u ON u.development_id = d.id
       LEFT JOIN developers dv ON dv.id = d.developer_id
       WHERE d.status = 'active' AND d.visible = true
+        ${filterByDeveloper ? db`AND d.developer_id = ${developerId}` : db``}
       GROUP BY d.id, dv.name
       ORDER BY d.updated_at DESC
     `,
@@ -48,6 +58,7 @@ export default async function PropiedadesPage({ params }: { params: { lang: stri
       FROM units u
       JOIN developments d ON d.id = u.development_id
       WHERE d.status = 'active' AND d.visible = true
+        ${filterByDeveloper ? db`AND d.developer_id = ${developerId}` : db``}
       ORDER BY u.updated_at DESC
     `,
     isInvestor

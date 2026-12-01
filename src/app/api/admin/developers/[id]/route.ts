@@ -24,6 +24,7 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
 
   const body = await req.json();
   const { name, website, logo, development_ids } = body;
+  const featured = body.featured === true;
 
   if (!name?.trim()) {
     return NextResponse.json({ error: "El nombre es obligatorio." }, { status: 400 });
@@ -33,11 +34,17 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const oldLogo: string | null = existing.logo;
 
+  // Only one developer can be featured on the home at a time.
+  if (featured) {
+    await db`UPDATE developers SET featured = false WHERE featured = true AND id != ${params.id}`;
+  }
+
   const [row] = await db`
     UPDATE developers SET
       name       = ${name.trim()},
       website    = ${website?.trim() || null},
       logo       = ${logo || null},
+      featured   = ${featured},
       updated_at = NOW()
     WHERE id = ${params.id}
     RETURNING *

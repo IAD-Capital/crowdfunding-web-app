@@ -10,6 +10,7 @@ export type Initial = {
   name: string;
   website?: string | null;
   logo?: string | null;
+  featured?: boolean;
   developments?: { id: number; name: string }[];
 };
 
@@ -28,6 +29,7 @@ export default function DeveloperForm({ lang, initial, allDevelopments }: Props)
   const [name, setName] = useState(initial?.name ?? "");
   const [website, setWebsite] = useState(initial?.website ?? "");
   const [logo, setLogo] = useState<string[]>(initial?.logo ? [initial.logo] : []);
+  const [featured, setFeatured] = useState<boolean>(initial?.featured ?? false);
   const [developmentIds, setDevelopmentIds] = useState<number[]>(
     initial?.developments?.map((d) => d.id) ?? []
   );
@@ -55,6 +57,7 @@ export default function DeveloperForm({ lang, initial, allDevelopments }: Props)
       name: name.trim(),
       website: website.trim() || null,
       logo: logo[0] ?? null,
+      featured,
       development_ids: developmentIds,
     };
 
@@ -120,6 +123,15 @@ export default function DeveloperForm({ lang, initial, allDevelopments }: Props)
             </div>
           )}
         </Field>
+
+        <label style={checklistItem}>
+          <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+          Destacar en la home (alianza con IAD Capital)
+        </label>
+        <p style={{ ...hint, marginTop: "-0.6rem" }}>
+          Solo una desarrolladora puede estar destacada: si marcás esta, se desmarca la anterior.
+          Se muestra únicamente si tiene emprendimientos publicados.
+        </p>
 
         {error && <p style={errorStyle}>{error}</p>}
 
