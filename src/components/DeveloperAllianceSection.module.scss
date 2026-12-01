@@ -1,0 +1,44 @@
+// Background effect for the IAD × constructora alliance card:
+// a dot grid that fades out toward the edges + two soft brand-colored
+// glows drifting slowly behind the logos. Content sits above via z-index.
+
+.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  // Dot grid, masked so it's strongest at the center and fades out.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(var(--c-text-faint) 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity: 0.45;
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 0%, transparent 75%);
+  }
+
+  // Two soft glows (accent blue + positive green), one behind each logo.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 30% 35%, rgba(27, 77, 224, 0.14), transparent 38%),
+      radial-gradient(circle at 70% 60%, rgba(14, 159, 110, 0.11), transparent 38%);
+    animation: allianceDrift 16s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes allianceDrift {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50%  { transform: translate3d(2%, 3%, 0) scale(1.05); }
+  100% { transform: translate3d(4%, -1%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card::after { animation: none; }
+}

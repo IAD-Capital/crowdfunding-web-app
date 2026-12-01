@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import styles from "./DeveloperAllianceSection.module.scss";
 
 export type FeaturedDeveloper = {
   id: number;
@@ -27,7 +28,7 @@ export default function DeveloperAllianceSection({ developer, lang }: Props) {
 
   return (
     <section style={section}>
-      <div style={card}>
+      <div style={card} className={styles.card}>
         <div style={logosRow}>
           <div style={logoBox}>
             <Image src="/iad-logo.svg" alt="IAD Capital" fill sizes="160px" style={logoImg} />
